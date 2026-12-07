@@ -15,7 +15,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);
   font:15px/1.55 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 a{color:var(--accent)}
-header{padding:22px 28px 0;border-bottom:1px solid var(--line);background:var(--panel)}
+header{padding:22px 32px 0;border-bottom:1px solid var(--line);background:var(--panel)}
 h1{font-size:19px;margin:0 0 3px;font-weight:600;letter-spacing:-.01em}
 .sub{color:var(--ink2);font-size:13px;margin-bottom:16px}
 nav{display:flex;gap:2px}
@@ -23,7 +23,7 @@ nav button{background:none;border:none;border-bottom:2px solid transparent;color
   padding:9px 15px;font:inherit;font-size:14px;cursor:pointer}
 nav button:hover{color:var(--ink)}
 nav button.on{color:var(--ink);border-bottom-color:var(--accent)}
-main{padding:24px 28px 60px;max-width:1180px}
+main{padding:24px 32px 60px;max-width:1760px;margin:0 auto}
 .view{display:none} .view.on{display:block}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin-bottom:26px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:14px 16px}
@@ -237,9 +237,12 @@ button.go:disabled{opacity:.4;cursor:not-allowed}
 .arow.sel{color:var(--accent)}
 .abar{display:flex;height:9px;border-radius:5px;overflow:hidden;background:var(--panel2)}
 .apct{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:12.5px}
-#ov-map{height:430px;border:1px solid var(--line);border-radius:8px;overflow:hidden;
+#ov-map{height:520px;border:1px solid var(--line);border-radius:8px;overflow:hidden;
   background:var(--panel);position:relative}
-#ov-map svg{width:100%;height:100%;display:block}
+#ov-map svg.scatter{width:100%;height:100%;display:block}
+/* Leaflet 1.9 puts a small flag svg in its attribution line; the rule above used to
+   match it (and the vector pane) and stretch it across the map. */
+#ov-map .leaflet-attribution-flag{width:12px!important;height:8px!important;display:inline-block!important}
 .pin{fill:var(--found);stroke:#0b0e13;stroke-width:1;cursor:pointer}
 .pin:hover{fill:var(--accent)}
 .pin.dim{fill:var(--ink3);opacity:.35}
@@ -274,7 +277,7 @@ button.go:disabled{opacity:.4;cursor:not-allowed}
 .mx td.env{color:var(--ink3);font-size:11.5px;padding:5px 8px;white-space:nowrap;text-align:right}
 .mx th.envh{color:var(--ink3);font-size:10.5px;padding:8px;text-align:right;vertical-align:bottom;
   border-bottom:1px solid var(--line)}
-footer{color:var(--ink3);font-size:12px;padding:0 28px 40px;max-width:1180px;line-height:1.6}
+footer{color:var(--ink3);font-size:12px;padding:0 32px 40px;max-width:1760px;margin:0 auto;line-height:1.6}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -817,7 +820,7 @@ function renderMap(){
     const W=560,H=430,LA=[49.9,59.0],LO=[-8.2,2.2];
     const x=l=>((l-LO[0])/(LO[1]-LO[0]))*W, y=l=>H-((l-LA[0])/(LA[1]-LA[0]))*H;
     document.getElementById('ov-map').innerHTML=
-      `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${GEO.map(c=>{
+      `<svg class="scatter" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${GEO.map(c=>{
         const on=!filtered||filtered.has(c.name);
         return `<circle class="pin ${on?'':'dim'}" cx="${x(c.lng).toFixed(1)}" cy="${y(c.lat).toFixed(1)}"
           r="${on?5:3.4}" data-firm="${esc(c.name)}"><title>${esc(c.name)}</title></circle>`;}).join('')}</svg>`;
