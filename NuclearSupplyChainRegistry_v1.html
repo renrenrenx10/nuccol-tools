@@ -778,7 +778,9 @@ function renderMap(){
     ? `<strong>${shown.length}</strong> of ${GEO.length} mapped companies fit this selection`
     : `${GEO.length} of ${CO.length} companies have a location on file`;
 
-  if(window.L){
+  const host=document.getElementById('ov-map');
+  const visible=!!(host && host.offsetParent !== null && host.clientWidth > 0);
+  if(window.L && (visible || _lmap)){
     if(!_lmap){
       _lmap=L.map('ov-map',{zoomControl:true,attributionControl:true}).setView([54.3,-2.6],5.4);
       /* Basemap: the same Esri ArcGIS Location Platform tiles Network Nuclear uses
@@ -811,7 +813,7 @@ function renderMap(){
     });
     setTimeout(()=>_lmap.invalidateSize(),60);
   } else {
-    // offline fallback: plain coordinate scatter
+    // not drawable yet (tab hidden) or Leaflet unavailable: plain coordinate scatter
     const W=560,H=430,LA=[49.9,59.0],LO=[-8.2,2.2];
     const x=l=>((l-LO[0])/(LO[1]-LO[0]))*W, y=l=>H-((l-LA[0])/(LA[1]-LA[0]))*H;
     document.getElementById('ov-map').innerHTML=
@@ -1339,7 +1341,14 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.getElementById('prof').classList.remove('on');
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='v-'+b.dataset.v));
   window.scrollTo(0,0);
+  // Leaflet sizes itself on creation; built or shown inside a hidden tab it measures 0x0,
+  // so draw or re-measure the moment the Overview tab is actually on screen.
+  if(b.dataset.v==='overview'){
+    if(typeof renderMap==='function' && !_lmap) renderMap();
+    if(_lmap) setTimeout(()=>_lmap.invalidateSize(),0);
+  }
 });
+window.addEventListener('resize',()=>{ if(_lmap) _lmap.invalidateSize(); });
 document.getElementById('q').oninput = e=>renderCompanies(e.target.value);
 renderCompanies('');
 </script>
